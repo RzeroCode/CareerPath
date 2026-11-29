@@ -41,6 +41,7 @@ class University(Sourced):
     city = models.CharField(max_length=100, blank=True)
     kind = models.CharField(max_length=20, choices=Kind.choices, blank=True)
     yok_code = models.CharField(max_length=20, unique=True, null=True, blank=True)
+    aliases = models.JSONField(default=list, blank=True, help_text="Other names, used to match incoming data")
 
     class Meta:
         verbose_name_plural = "universities"
@@ -64,17 +65,21 @@ class ProgramType(Sourced):
     name = models.CharField(max_length=200, unique=True)
     name_tr = models.CharField(max_length=200, blank=True)
     field = models.ForeignKey(Field, on_delete=models.PROTECT, null=True, blank=True, related_name="program_types")
+    aliases = models.JSONField(default=list, blank=True, help_text="Other names, used to match incoming data")
+    degree_terms = models.JSONField(
+        default=list, blank=True,
+        help_text="More names that count as this degree in job ads; unlike aliases, one may belong to several programs")
 
     def __str__(self):
         return self.name
 
 
 class Program(Sourced):
-    """One university's program, identified by its ÖSYM program code."""
+    """One university's program; the ÖSYM program code identifies it when the source has one."""
     university = models.ForeignKey(University, on_delete=models.CASCADE, related_name="programs")
     program_type = models.ForeignKey(ProgramType, on_delete=models.PROTECT, related_name="programs")
     name_tr = models.CharField(max_length=300, help_text="Full name as YÖK Atlas lists it, e.g. with language")
-    osym_code = models.CharField(max_length=20, unique=True)
+    osym_code = models.CharField(max_length=20, unique=True, null=True, blank=True)
 
     def __str__(self):
         return f"{self.university} · {self.name_tr}"
@@ -83,7 +88,7 @@ class Program(Sourced):
 class Occupation(Sourced):
     name = models.CharField(max_length=300)
     name_tr = models.CharField(max_length=300, blank=True)
-    esco_uri = models.URLField(max_length=300, unique=True)
+    esco_uri = models.URLField(max_length=300, unique=True, null=True, blank=True)
     isco_code = models.CharField(max_length=10, blank=True)
 
     def __str__(self):
@@ -115,6 +120,7 @@ class Company(Sourced):
     sector = models.CharField(max_length=100, blank=True)
     ats_provider = models.CharField(max_length=20, choices=Ats.choices, blank=True)
     ats_board_token = models.CharField(max_length=100, blank=True)
+    last_fetched = models.DateField(null=True, blank=True, help_text="Last successful fetch of all its open postings")
 
     class Meta:
         verbose_name_plural = "companies"
@@ -165,6 +171,17 @@ class OutcomeStat(Sourced):
         return f"{self.program_type or self.field} {self.metric} {self.year}: {self.value}"
 
 
+OPEN_DAYS = 28  # a company not fetched for longer than this has no open postings
+
+
+class JobPostingQuerySet(models.QuerySet):
+    def open(self, today=None):
+        """Seen in the company's last successful fetch, and that fetch is recent."""
+        today = today or timezone.localdate()
+        return self.filter(company__last_fetched__gte=today - timedelta(days=OPEN_DAYS),
+                           last_seen__gte=F("company__last_fetched"))
+
+
 class JobPosting(Sourced):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name="postings")
     external_id = models.CharField(max_length=200, help_text="The job board's own id for the posting")
@@ -177,6 +194,10 @@ class JobPosting(Sourced):
     first_seen = models.DateField()
     last_seen = models.DateField()
     skills = models.ManyToManyField(Skill, blank=True, related_name="postings")
+    program_types = models.ManyToManyField(
+        ProgramType, blank=True, related_name="postings", help_text="Degrees the description asks for (link_programs)")
+
+    objects = JobPostingQuerySet.as_manager()
 
     class Meta:
         constraints = [
