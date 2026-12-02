@@ -50,8 +50,8 @@ NINJA_NUM_PROXIES = int(os.environ.get('NINJA_NUM_PROXIES', '0'))
 # Application definition
 
 INSTALLED_APPS = [
-    'careerapp',
     'careers',
+    'ninja',  # export_openapi_schema, and /api/docs assets served locally instead of from a CDN
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -64,6 +64,7 @@ if (BASE_DIR / 'ingest' / '__init__.py').exists():  # private data-collection ap
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # serves the built React app and admin files
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -141,7 +142,16 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/3.1/howto/static-files/
-
+# Static files: the built React app (frontend/dist, `npm run build`) plus Django admin files.
+# Collected into STATIC_ROOT by `manage.py collectstatic` and served by WhiteNoise.
 STATIC_URL = '/static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+FRONTEND_DIST = BASE_DIR / 'frontend' / 'dist'
+STATICFILES_DIRS = [FRONTEND_DIST] if FRONTEND_DIST.exists() else []  # absent until the first build
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
+
+# Vite names every file it builds into assets/ by content hash (index-CSliV9zW.js), so browsers may cache them forever.
+WHITENOISE_IMMUTABLE_FILE_TEST = lambda path, url: url.startswith(STATIC_URL + 'assets/')  # noqa: E731

@@ -1,26 +1,15 @@
 # CareerPath
-This project aims to guide its users' career paths. The user will enter their career choice in a query system, the algorithm will calculate a suitable career path based
-on collected career data in its database. Each meaningful query has its unique score based algorithm in the backend side of the application. Frontend side will get this
-response from the backend and display it to the user in a meaningful table-like format.
+CareerPath helps university students in Turkey see where a degree leads: graduate outcomes, companies hiring now and the skills employers ask for, each with its source. Django + PostgreSQL serve the API and the screen, a React app in `frontend/`.
 
-You can see the input screen with an example query below, this image also shows autocomplete algorithm, which autocompletes user inputs based on system data:
-![Image of Input Screen](https://raw.githubusercontent.com/RzeroCode/CareerPath/main/images/input_screen.png)
+![Results for Computer Engineering with the skills Python and SQL: graduate outcomes (employment rate, months to first job, working in their own field) and companies hiring now, each with its source, date and sample size](docs/screenshots/results.png)
 
+| Search ignores Turkish letters: "ornek" finds "Örnek" | Skills that postings for a program ask for more often than others, with the ones you have marked |
+|---|---|
+| ![University search for "ornek" listing two universities with their English and Turkish names](docs/screenshots/search.png) | ![Skills employers ask for: Machine learning, Kubernetes and Java at 2.73 times as often as in all postings; Python and SQL marked "You have this"](docs/screenshots/skills.png) |
+| **Every university, program, company and skill has its own page** | **Turkish and English, on any screen size** |
+| ![University page with its city, type, programs and source](docs/screenshots/detail.png) | <img src="docs/screenshots/mobile-tr.png" width="260" alt="The Turkish screen on a phone: Mezunların durumu (graduate outcomes) showing %84,2 and 4,1 ay"> |
 
-There are 5 types of queries which user can enter, the user just has to leave other input fields blank (*Pink ones are user inputs, green ones are algorithm outputs*):
-
-
-![Image of Queries](https://raw.githubusercontent.com/RzeroCode/CareerPath/main/images/queries.png)
-
-Below you can see the output screen of an example query: *"I want to study computer science at Koc University, which career related skills will I gain from it and 
-which work profession in which company I will likely end up working for?"*:
-![Image of Output Screen](https://raw.githubusercontent.com/RzeroCode/CareerPath/main/images/output_screen.png)
-
-
-**As you can see in the image some skills have marks on them, indicating they are currently trending skills according to the algorithm.**
-
-*A 25 page lengthy scientific report will be provided if asked, it includes how the scoring algorithm works, how the data is collected and formatted. You can also learn about background of the project*
-
+*The screenshots use a made-up demo dataset: the universities, companies and numbers are fictional.*
 
 ## Data
 The repository contains the application code. Newly collected data and the tools that collect it are not published.
@@ -34,13 +23,11 @@ Sources: [YÖK Atlas](https://yokatlas.yok.gov.tr), [TÜİK](https://www.tuik.go
 
 **API:** with the server running, the interactive API docs are at <http://localhost:8000/api/docs>. `POST /api/v1/recommendations` takes any mix of `university`, `program_type`, `field`, `company` (ids) and `skills` (a list of ids). It returns graduate outcomes, companies hiring now, distinctive skills, programs asked for and universities, each with its sources, date and sample size. To find those ids, use `GET /api/v1/search?q=<2+ letters>&type=<university|program_type|field|company|skill>` (type optional). It matches English and Turkish names, ignoring case and Turkish letters ("bogazici" finds Boğaziçi), and tolerates a typo from 4 letters up. `GET /api/v1/universities/{id}`, `/program-types/{id}`, `/companies/{id}` and `/skills/{id}` describe one record (names, links to related records, and its source); the numbers come from `/recommendations` with the same id. Search needs the PostgreSQL `unaccent` and `pg_trgm` extensions; migrations create them, so the database user needs the CREATE privilege on the database. POST requests need a CSRF token from `GET /api/v1/csrf` in the `X-CSRFToken` header. The limit is 60 requests a minute per address. **Behind a reverse proxy, set `NINJA_NUM_PROXIES`** to the number of proxies. Otherwise every visitor shares the proxy's address and one limit.
 
-The query screen still runs on an older 2021 dataset (`companyInsert.sql`). It is out of date and will be removed once the new version replaces it.
-
 ## Run with Docker
 For local development; needs only Docker with Compose. The database is a separate one inside Docker, so it starts empty.
 
 1. Copy `.env.example` to `.env` and set `SECRET_KEY` (any long random string; avoid `$`) and `DB_PASSWORD` (pick one; avoid `$`).
-2. Start the app, then open http://localhost:8000. With `--watch`, code changes are copied into the running container:
+2. Start the app, then open http://localhost:8000 (API docs at http://localhost:8000/api/docs). With `--watch`, code changes are copied into the running container, and a change in `frontend/` rebuilds the image:
    ```
    docker compose up --build --watch
    ```
@@ -49,16 +36,11 @@ For local development; needs only Docker with Compose. The database is a separat
    docker compose exec web python manage.py createsuperuser   # login for /admin/
    docker compose exec web pytest
    ```
-   Optional: load the old 2021 data. Only the query screen uses it, and its searches fail without it:
-   ```
-   docker compose cp companyInsert.sql db:/tmp/companyInsert.sql
-   docker compose exec db psql -U postgres -d careerpathdb -v ON_ERROR_STOP=1 -c "create table companies(company jsonb);" -f /tmp/companyInsert.sql
-   ```
 
 `docker compose down` stops the app and keeps the data; `docker compose down -v` deletes it. `DB_PASSWORD` only takes effect when the database is first created.
 
 ## Installation without Docker
-Needs Python 3.12 and PostgreSQL (any recent version).
+Needs Python 3.12, Node.js 26 and PostgreSQL (any recent version).
 
 1. Create a virtual environment and install the pinned dependencies:
    ```
@@ -71,12 +53,14 @@ Needs Python 3.12 and PostgreSQL (any recent version).
    ```
    createdb -h localhost -U postgres careerpathdb
    ```
-   Optional: load the old 2021 data. Only the query screen uses it, and its searches fail without it. The client encoding is set to UTF-8 so Turkish characters load correctly on Windows:
+4. Build the screen:
    ```
-   psql -h localhost -U postgres -d careerpathdb -c "create table companies(company jsonb);"
-   psql -h localhost -U postgres -d careerpathdb -c "\encoding UTF8" -f companyInsert.sql
+   cd frontend
+   npm ci
+   npm run build
+   cd ..
    ```
-4. Create Django's own tables and start the server:
+5. Create Django's own tables and start the server, then open http://localhost:8000:
    ```
    python manage.py migrate
    python manage.py runserver
@@ -87,5 +71,28 @@ Needs Python 3.12 and PostgreSQL (any recent version).
 pip install -r requirements-dev.txt
 ruff check .
 pytest
+cd frontend
+npm run lint
+npm test
 ```
-`pytest` needs the PostgreSQL server from step 3 running. CI (`.github/workflows/ci.yml`) runs these checks plus `manage.py check --deploy` and `makemigrations --check` against a Postgres service on every push. It also builds and starts the Docker setup, loads the home page and runs `pytest` inside it.
+**End-to-end tests** (Playwright, with axe accessibility checks) run against the whole app on a database holding only the made-up example dataset. With PostgreSQL running and `.env` filled in, on a separate database so your data stays untouched:
+```
+createdb -h localhost -U postgres careerpath_e2e
+$env:DB_NAME = "careerpath_e2e"   # Windows PowerShell; macOS/Linux: export DB_NAME=careerpath_e2e
+python manage.py migrate
+python manage.py load_dataset tests/fixtures/dataset_example.json
+npm --prefix frontend run build
+python manage.py collectstatic --noinput
+python manage.py runserver 127.0.0.1:8001
+```
+Then, in a second terminal: `cd frontend`, `npx playwright install chromium` (once), `npx playwright test`. CI does the same in its `e2e` job.
+
+After changing the API, regenerate the schema the screen's types come from (a test fails until you do):
+```
+python manage.py export_openapi_schema --api careers.api.api --output frontend/openapi.json --indent 2 --sorted
+cd frontend
+npm run api
+```
+
+For work on the screen, keep Django running and start `npm run dev` in `frontend/`: http://localhost:5173 reloads on every change and passes `/api` to Django on port 8000.
+`pytest` needs the PostgreSQL server from step 3 running. CI (`.github/workflows/ci.yml`) runs these checks, builds the screen, and runs `manage.py check --deploy` and `makemigrations --check` against a Postgres service on every push. It also builds and starts the Docker setup, loads the API docs and the screen, and runs `pytest` inside it.

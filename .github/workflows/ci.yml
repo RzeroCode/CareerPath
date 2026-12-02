@@ -37,6 +37,67 @@ jobs:
       - run: python manage.py makemigrations --check --dry-run
       - run: pytest
 
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run api && git diff --exit-code src/api/schema.d.ts  # types match openapi.json (pytest checks that against the API)
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    # The whole app as users get it: Django (DEBUG off) serving the built screen and the API, made-up data, Chromium.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: careerpathdb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SECRET_KEY: ci-only-not-secret
+      DEBUG: "False"
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+      DB_PASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: frontend/.nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r requirements.txt
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: |
+          python manage.py migrate
+          python manage.py load_dataset tests/fixtures/dataset_example.json
+          python manage.py collectstatic --noinput
+          python manage.py runserver 127.0.0.1:8001 --noreload > server.log 2>&1 &
+          curl --fail --silent --retry 30 --retry-delay 1 --retry-all-errors --output /dev/null http://127.0.0.1:8001/
+      - run: npx playwright test
+        working-directory: frontend
+      - if: failure()
+        run: cat server.log
+
   docker:
     runs-on: ubuntu-latest
     env:
@@ -46,7 +107,8 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker compose up --build --detach --wait
       # --wait doesn't cover the web server (migrations run first), so retry until it answers.
-      - run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null http://localhost:8000/
+      - run: curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors --output /dev/null http://localhost:8000/api/docs
+      - run: curl --fail --silent --show-error http://localhost:8000/ | grep -q 'src="/static/assets/'  # the built screen is served
       - run: docker compose exec -T web pytest
       - if: failure()
         run: docker compose logs
