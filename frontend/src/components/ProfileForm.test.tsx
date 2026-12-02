@@ -68,6 +68,7 @@ it('removing a choice updates the address and keeps focus in that field', async 
 
   await userEvent.click(screen.getByRole('button', { name: 'Clear all' }))
   expect(router.state.location.search).toBe('')
+  expect(document.activeElement).toBe(screen.getByRole('combobox', { name: 'University' })) // not lost with the button
 })
 
 it('says so when a linked choice no longer exists', async () => {
@@ -92,4 +93,36 @@ it('waits for 2 letters and for a pause in typing before searching', async () =>
   expect(calls.filter((c) => c.startsWith('/api/v1/search'))).toEqual([])
   await userEvent.type(box, 'ogazici')
   await waitFor(() => expect(calls.filter((c) => c.startsWith('/api/v1/search'))).toEqual(['/api/v1/search?q=bogazici&type=university']))
+})
+
+it('at the skill limit keeps the box usable, says why nothing is offered, and does not search', async () => {
+  const calls = searchApi()
+  const fifty = Array.from({ length: 50 }, (_, i) => i + 100).join(',')
+  const { router } = renderAt(`/?skills=${fifty}`)
+  const box = screen.getByRole('combobox', { name: 'Your skills' })
+  expect((box as HTMLInputElement).disabled).toBe(false)
+  await userEvent.type(box, 'py')
+  expect(await screen.findAllByText('You can add up to 50 skills.')).not.toHaveLength(0)
+  expect(screen.queryByRole('listbox')).toBeNull()
+  expect(document.activeElement).toBe(box)
+  expect(calls.some((c) => c.startsWith('/api/v1/search'))).toBe(false)
+
+  const [first] = await screen.findAllByRole('button', { name: /^Remove / })
+  await userEvent.click(first)
+  expect(router.state.location.search).not.toContain('skills=100,')
+  expect(document.activeElement).toBe(box)
+})
+
+it('drops the highlight when a newer list of matches arrives', async () => {
+  searchApi()
+  renderAt('/')
+  const box = screen.getByRole('combobox', { name: 'Your skills' })
+  await userEvent.type(box, 'py')
+  await screen.findByRole('listbox')
+  await userEvent.type(box, 'to')
+  await userEvent.keyboard('{ArrowDown}') // still the list for "py" on screen: Python is highlighted
+  expect(screen.getByRole('option', { selected: true }).textContent).toBe('Python')
+  // The list for "pyto" (PyTorch only) replaces it; the highlight must not jump to whatever is first now.
+  await waitFor(() => expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['PyTorch']))
+  expect(box.getAttribute('aria-activedescendant')).toBeNull()
 })

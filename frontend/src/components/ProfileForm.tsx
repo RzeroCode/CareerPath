@@ -24,7 +24,7 @@ export function ProfileForm() {
 
   function add(kind: ProfileKind, item: Ref) {
     queryClient.setQueryData(refKey(kind, item.id), item) // its name is known: no need to fetch it
-    if (kind === 'skill') update({ ...profile, skills: [...profile.skills, item.id] })
+    if (kind === 'skill') update({ ...profile, skills: [...profile.skills, item.id].slice(0, MAX_SKILLS) })
     else update({ ...profile, [kind]: item.id })
   }
 
@@ -44,7 +44,7 @@ export function ProfileForm() {
         placeholder={t(`form.placeholder.${kind}`)}
         onSelect={(item) => add(kind, item)}
         exclude={ids}
-        disabled={full}
+        full={full ? t('form.skillsFull', { max: MAX_SKILLS }) : undefined} // not disabled: that would drop the user's focus
         hint={full ? t('form.skillsFull', { max: MAX_SKILLS }) : undefined}
         inputRef={(element) => {
           inputs.current[kind] = element
@@ -74,7 +74,13 @@ export function ProfileForm() {
           <p className="text-sm text-muted-foreground">{t('form.hint')}</p>
         </div>
         {anything && (
-          <Button variant="outline" onClick={() => update({ skills: [] })}>
+          <Button
+            variant="outline"
+            onClick={() => {
+              update({ skills: [] })
+              inputs.current.university?.focus() // the button disappears with the choices
+            }}
+          >
             {t('form.clear')}
           </Button>
         )}

@@ -15,12 +15,12 @@ interface Props {
   exclude?: number[] // already chosen: not offered again
   chosen?: ReactNode // shown between the label and the box
   hint?: string
-  disabled?: boolean
+  full?: string // set when nothing more may be added: shown instead of matches
   inputRef?: ReactRef<HTMLInputElement>
 }
 
 /** A search box with a list of matches (WAI-ARIA combobox pattern): arrows move, Enter picks, Escape closes. */
-export function Combobox({ kind, label, placeholder, onSelect, exclude = [], chosen, hint, disabled, inputRef }: Props) {
+export function Combobox({ kind, label, placeholder, onSelect, exclude = [], chosen, hint, full, inputRef }: Props) {
   const { t, i18n } = useTranslation()
   const name = useName()
   const id = useId()
@@ -29,13 +29,14 @@ export function Combobox({ kind, label, placeholder, onSelect, exclude = [], cho
   const hintId = `${id}-hint`
   const [text, setText] = useState('')
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(-1)
+  // The highlight belongs to one list of matches: when a newer list arrives, nothing is highlighted.
+  const [active, setActive] = useState<{ index: number; list?: Ref[] }>({ index: -1 })
 
   const typed = text.trim()
   const query = useDebounced(typed)
-  const search = useSearch(query, kind)
-  const options = (search.data ?? []).filter((item) => !exclude.includes(item.id))
-  const current = active < options.length ? active : -1
+  const search = useSearch(full ? '' : query, kind)
+  const options = full ? [] : (search.data ?? []).filter((item) => !exclude.includes(item.id))
+  const current = active.list === search.data && active.index < options.length ? active.index : -1
   const enough = typed.length >= MIN_QUERY
   const waiting = enough && (query !== typed || search.isFetching)
   const showPopup = open && enough
@@ -46,8 +47,8 @@ export function Combobox({ kind, label, placeholder, onSelect, exclude = [], cho
       ? t('search.tooMany')
       : t('search.failed')
     : ''
-  const message = problem || (waiting && !options.length ? t('search.searching') : !options.length ? t('search.none') : '')
-  const announcement = !showPopup || waiting ? '' : problem || t('search.count', { count: options.length })
+  const message = full || problem || (waiting && !options.length ? t('search.searching') : !options.length ? t('search.none') : '')
+  const announcement = !showPopup || waiting ? '' : full || problem || t('search.count', { count: options.length })
 
   useEffect(() => {
     if (current >= 0) document.getElementById(`${listId}-${current}`)?.scrollIntoView?.({ block: 'nearest' })
@@ -56,7 +57,7 @@ export function Combobox({ kind, label, placeholder, onSelect, exclude = [], cho
   function choose(item: Ref) {
     onSelect(item)
     setText('')
-    setActive(-1)
+    setActive({ index: -1 })
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -66,15 +67,15 @@ export function Combobox({ kind, label, placeholder, onSelect, exclude = [], cho
       if (!options.length) return
       const down = event.key === 'ArrowDown'
       const last = options.length - 1
-      if (current < 0) setActive(down ? 0 : last)
-      else setActive(down ? (current === last ? 0 : current + 1) : current === 0 ? last : current - 1) // wraps around
+      const index = current < 0 ? (down ? 0 : last) : down ? (current === last ? 0 : current + 1) : current === 0 ? last : current - 1 // wraps
+      setActive({ index, list: search.data })
     } else if (event.key === 'Enter' && showList && current >= 0) {
       event.preventDefault()
       choose(options[current])
     } else if (event.key === 'Escape') {
       if (showPopup) setOpen(false)
       else setText('')
-      setActive(-1)
+      setActive({ index: -1 })
     }
   }
 
@@ -102,18 +103,17 @@ export function Combobox({ kind, label, placeholder, onSelect, exclude = [], cho
           aria-describedby={hint ? hintId : undefined}
           autoComplete="off"
           spellCheck={false}
-          disabled={disabled}
           placeholder={placeholder}
           value={text}
           onChange={(event) => {
             setText(event.target.value)
-            setActive(-1)
+            setActive({ index: -1 })
             setOpen(true)
           }}
           onKeyDown={onKeyDown}
           onFocus={() => setOpen(true)}
           onBlur={() => setOpen(false)}
-          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full rounded-lg border border-input bg-card px-3 text-base placeholder:text-muted-foreground"
         />
         {showPopup && (
           <div className="absolute z-20 mt-1 w-full overflow-hidden rounded-lg border bg-popover shadow-lg">
@@ -127,7 +127,7 @@ export function Combobox({ kind, label, placeholder, onSelect, exclude = [], cho
                     aria-selected={index === current}
                     onMouseDown={(event) => event.preventDefault()} // keep focus in the box
                     onClick={() => choose(item)}
-                    onMouseMove={() => index !== current && setActive(index)}
+                    onMouseMove={() => index !== current && setActive({ index, list: search.data })}
                     className={cn('cursor-pointer px-3 py-2', index === current && 'bg-accent text-accent-foreground')}
                   >
                     <span className="block">{name(item)}</span>
