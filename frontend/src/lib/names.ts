@@ -13,7 +13,9 @@ export function useFormat() {
   const { i18n } = useTranslation()
   const locale = i18n.language === 'tr' ? 'tr-TR' : 'en-GB'
   return {
-    number: (n: number, digits = 0) => n.toLocaleString(locale, { maximumFractionDigits: digits }),
+    number: (n: number, digits = 0) => n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits }),
+    percent: (n: number) => (n / 100).toLocaleString(locale, { style: 'percent', maximumFractionDigits: 1 }), // %80,8 in Turkish
+    list: (items: string[]) => new Intl.ListFormat(locale, { type: 'conjunction' }).format(items),
     // Date part only, read as a local date, so 2026-11-26 never shows as the 25th west of UTC.
     date: (iso: string) =>
       new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }),

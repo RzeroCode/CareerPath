@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ProfileForm } from '@/components/ProfileForm'
+import { Results } from '@/components/results/Results'
 import { useTitle } from '@/lib/useTitle'
 
 export function Home() {
@@ -12,6 +13,7 @@ export function Home() {
         <p className="max-w-2xl text-lg text-muted-foreground">{t('app.tagline')}</p>
       </section>
       <ProfileForm />
+      <Results />
     </div>
   )
 }

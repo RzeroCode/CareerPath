@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { ProfileKind } from '@/lib/profile'
-import { api, type Ref } from './client'
+import { api, type Profile, type Ref } from './client'
 
 export const MIN_QUERY = 2 // the search endpoint's minimum
 
@@ -34,3 +34,12 @@ export function useRefName(kind: ProfileKind, id: number) {
 }
 
 export const refKey = (kind: ProfileKind, id: number) => ['ref', kind, id] as const
+
+export function useRecommendations(profile: Profile | null) {
+  return useQuery({
+    queryKey: ['recommendations', profile],
+    queryFn: ({ signal }) => api.recommendations(profile!, signal),
+    enabled: profile !== null,
+    placeholderData: keepPreviousData, // old results stay (dimmed) while the new ones load
+  })
+}
