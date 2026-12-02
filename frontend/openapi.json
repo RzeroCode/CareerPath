@@ -1,0 +1,1205 @@
+{
+  "components": {
+    "schemas": {
+      "CompaniesHiring": {
+        "properties": {
+          "companies_tracked": {
+            "description": "Companies whose job boards were read in the last 28 days",
+            "title": "Companies Tracked",
+            "type": "integer"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "items": {
+            "description": "Companies with open postings in Turkey, most postings first",
+            "items": {
+              "$ref": "#/components/schemas/CompanyItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "companies_tracked",
+          "evidence"
+        ],
+        "title": "CompaniesHiring",
+        "type": "object"
+      },
+      "CompanyItem": {
+        "properties": {
+          "company": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "open_postings": {
+            "title": "Open Postings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company",
+          "open_postings"
+        ],
+        "title": "CompanyItem",
+        "type": "object"
+      },
+      "CompanyOut": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "last_fetched": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When its job board was last read in full",
+            "title": "Last Fetched"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sector": {
+            "title": "Sector",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceOut"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sector",
+          "last_fetched",
+          "source"
+        ],
+        "title": "CompanyOut",
+        "type": "object"
+      },
+      "CsrfOut": {
+        "properties": {
+          "csrf_token": {
+            "title": "Csrf Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "csrf_token"
+        ],
+        "title": "CsrfOut",
+        "type": "object"
+      },
+      "ErrorOut": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorOut",
+        "type": "object"
+      },
+      "Evidence": {
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of the oldest data used",
+            "title": "As Of"
+          },
+          "sample_size": {
+            "description": "Records the section is based on",
+            "title": "Sample Size",
+            "type": "integer"
+          },
+          "sources": {
+            "description": "Where the numbers come from",
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sources",
+          "as_of",
+          "sample_size"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
+      "Needs": {
+        "properties": {
+          "companies": {
+            "title": "Companies",
+            "type": "integer"
+          },
+          "per_skill": {
+            "title": "Per Skill",
+            "type": "integer"
+          },
+          "postings": {
+            "title": "Postings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "postings",
+          "companies",
+          "per_skill"
+        ],
+        "title": "Needs",
+        "type": "object"
+      },
+      "OutcomeFigure": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "level": {
+            "description": "field: no figure for the program, so its broader field's figure is shown",
+            "enum": [
+              "program_type",
+              "field"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "metric": {
+            "enum": [
+              "employment_rate",
+              "months_to_first_job",
+              "field_match_rate"
+            ],
+            "title": "Metric",
+            "type": "string"
+          },
+          "sample_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Graduates counted; null when the source doesn't publish it",
+            "title": "Sample Size"
+          },
+          "sample_size_note": {
+            "title": "Sample Size Note",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          },
+          "year": {
+            "title": "Year",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "metric",
+          "label",
+          "value",
+          "year",
+          "level",
+          "source",
+          "sample_size",
+          "sample_size_note"
+        ],
+        "title": "OutcomeFigure",
+        "type": "object"
+      },
+      "OutcomeItem": {
+        "properties": {
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeFigure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "program_type": {
+            "$ref": "#/components/schemas/Ref"
+          }
+        },
+        "required": [
+          "program_type",
+          "figures"
+        ],
+        "title": "OutcomeItem",
+        "type": "object"
+      },
+      "Outcomes": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "evidence"
+        ],
+        "title": "Outcomes",
+        "type": "object"
+      },
+      "ProfileIn": {
+        "additionalProperties": false,
+        "description": "Any combination; at least one. Ids come from the search and detail endpoints.",
+        "properties": {
+          "company": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "program_type": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Program Type"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "items": {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 50,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Skills the user has",
+            "title": "Skills"
+          },
+          "university": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "University"
+          }
+        },
+        "title": "ProfileIn",
+        "type": "object"
+      },
+      "ProgramItem": {
+        "properties": {
+          "open_postings": {
+            "title": "Open Postings",
+            "type": "integer"
+          },
+          "program_type": {
+            "$ref": "#/components/schemas/Ref"
+          }
+        },
+        "required": [
+          "program_type",
+          "open_postings"
+        ],
+        "title": "ProgramItem",
+        "type": "object"
+      },
+      "ProgramTypeOut": {
+        "properties": {
+          "field": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_tr": {
+            "title": "Name Tr",
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceOut"
+          },
+          "universities": {
+            "description": "Universities offering it, Turkish alphabetical order",
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            },
+            "title": "Universities",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "name_tr",
+          "field",
+          "universities",
+          "source"
+        ],
+        "title": "ProgramTypeOut",
+        "type": "object"
+      },
+      "ProgramsAskedFor": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProgramItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "evidence"
+        ],
+        "title": "ProgramsAskedFor",
+        "type": "object"
+      },
+      "RecommendationOut": {
+        "properties": {
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "sections": {
+            "$ref": "#/components/schemas/Sections"
+          }
+        },
+        "required": [
+          "notes",
+          "sections"
+        ],
+        "title": "RecommendationOut",
+        "type": "object"
+      },
+      "Ref": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_tr": {
+            "default": "",
+            "title": "Name Tr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Ref",
+        "type": "object"
+      },
+      "SearchOut": {
+        "properties": {
+          "results": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/Ref"
+              },
+              "type": "array"
+            },
+            "description": "Best matches first; at most 20 per kind",
+            "propertyNames": {
+              "enum": [
+                "university",
+                "program_type",
+                "field",
+                "company",
+                "skill"
+              ]
+            },
+            "title": "Results",
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "title": "SearchOut",
+        "type": "object"
+      },
+      "Sections": {
+        "properties": {
+          "companies_hiring": {
+            "$ref": "#/components/schemas/CompaniesHiring"
+          },
+          "outcomes": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Outcomes"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With a university, program type or field"
+          },
+          "programs_asked_for": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProgramsAskedFor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With a company or skills"
+          },
+          "skills": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Skills"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With a university, program type or field"
+          },
+          "universities": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Universities"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With a program type or field, and no university"
+          }
+        },
+        "required": [
+          "companies_hiring"
+        ],
+        "title": "Sections",
+        "type": "object"
+      },
+      "SkillItem": {
+        "properties": {
+          "held": {
+            "description": "The user listed this skill",
+            "title": "Held",
+            "type": "boolean"
+          },
+          "lift": {
+            "description": "How many times more often these postings name the skill than all postings do",
+            "title": "Lift",
+            "type": "number"
+          },
+          "mentions": {
+            "title": "Mentions",
+            "type": "integer"
+          },
+          "onet_hot": {
+            "description": "O*NET (US) Hot Technology",
+            "title": "Onet Hot",
+            "type": "boolean"
+          },
+          "share_in_scope": {
+            "title": "Share In Scope",
+            "type": "number"
+          },
+          "skill": {
+            "$ref": "#/components/schemas/Ref"
+          }
+        },
+        "required": [
+          "skill",
+          "lift",
+          "mentions",
+          "share_in_scope",
+          "held",
+          "onet_hot"
+        ],
+        "title": "SkillItem",
+        "type": "object"
+      },
+      "SkillOut": {
+        "properties": {
+          "esco_uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Esco Uri"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_tr": {
+            "title": "Name Tr",
+            "type": "string"
+          },
+          "onet_hot": {
+            "description": "O*NET (US) Hot Technology",
+            "title": "Onet Hot",
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceOut"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "name_tr",
+          "onet_hot",
+          "esco_uri",
+          "source"
+        ],
+        "title": "SkillOut",
+        "type": "object"
+      },
+      "Skills": {
+        "properties": {
+          "all_postings": {
+            "title": "All Postings",
+            "type": "integer"
+          },
+          "enough_data": {
+            "description": "false: too few postings or companies to rank skills; see needs",
+            "title": "Enough Data",
+            "type": "boolean"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SkillItem"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "needs": {
+            "$ref": "#/components/schemas/Needs"
+          },
+          "scope_companies": {
+            "title": "Scope Companies",
+            "type": "integer"
+          },
+          "scope_label": {
+            "title": "Scope Label",
+            "type": "string"
+          },
+          "scope_postings": {
+            "title": "Scope Postings",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enough_data",
+          "scope_postings",
+          "scope_companies",
+          "all_postings",
+          "needs",
+          "scope_label",
+          "items",
+          "evidence"
+        ],
+        "title": "Skills",
+        "type": "object"
+      },
+      "SourceOut": {
+        "properties": {
+          "fetched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fetched At"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "licence",
+          "fetched_at"
+        ],
+        "title": "SourceOut",
+        "type": "object"
+      },
+      "Universities": {
+        "properties": {
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "items": {
+            "description": "Universities offering the programs, alphabetical (not ranked)",
+            "items": {
+              "$ref": "#/components/schemas/Ref"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "evidence"
+        ],
+        "title": "Universities",
+        "type": "object"
+      },
+      "UniversityOut": {
+        "properties": {
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "description": "state, foundation, or empty when unknown",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "name_tr": {
+            "title": "Name Tr",
+            "type": "string"
+          },
+          "programs": {
+            "description": "Turkish alphabetical order",
+            "items": {
+              "$ref": "#/components/schemas/UniversityProgram"
+            },
+            "title": "Programs",
+            "type": "array"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceOut"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "name_tr",
+          "city",
+          "kind",
+          "programs",
+          "source"
+        ],
+        "title": "UniversityOut",
+        "type": "object"
+      },
+      "UniversityProgram": {
+        "properties": {
+          "name_tr": {
+            "description": "Full name as YÖK Atlas lists it, e.g. with language",
+            "title": "Name Tr",
+            "type": "string"
+          },
+          "program_type": {
+            "$ref": "#/components/schemas/Ref"
+          }
+        },
+        "required": [
+          "program_type",
+          "name_tr"
+        ],
+        "title": "UniversityProgram",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Graduate outcomes, who is hiring, and which skills employers ask for. Every number comes with its sources, date and sample size.",
+    "title": "CareerPath API",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/companies/{id}": {
+      "get": {
+        "operationId": "careers_api_company",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "A company"
+      }
+    },
+    "/api/v1/csrf": {
+      "get": {
+        "description": "Sets the csrftoken cookie. Send the token back in the X-CSRFToken header on POST requests.",
+        "operationId": "careers_api_csrf",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CsrfOut"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Get a CSRF token"
+      }
+    },
+    "/api/v1/program-types/{id}": {
+      "get": {
+        "operationId": "careers_api_program_type",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramTypeOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "A program type"
+      }
+    },
+    "/api/v1/recommendations": {
+      "post": {
+        "operationId": "careers_api_recommendations",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Recommendations for a profile"
+      }
+    },
+    "/api/v1/search": {
+      "get": {
+        "description": "Matches English and Turkish names, ignoring case and Turkish letters (\"bogazici\" finds Boğaziçi), and tolerates a typo.",
+        "operationId": "careers_api_search",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "university",
+                    "program_type",
+                    "field",
+                    "company",
+                    "skill"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Find ids by name"
+      }
+    },
+    "/api/v1/skills/{id}": {
+      "get": {
+        "operationId": "careers_api_skill",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "A skill"
+      }
+    },
+    "/api/v1/universities/{id}": {
+      "get": {
+        "operationId": "careers_api_university",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "title": "Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UniversityOut"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "A university"
+      }
+    }
+  },
+  "servers": []
+}

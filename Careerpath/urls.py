@@ -7,5 +7,5 @@ from Careerpath.views import frontend
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', api.urls),
-    re_path(r'^(?!api/|admin/|static/)', frontend),  # everything else is a screen of the React app
+    re_path(r'^(?!(?:api|admin|static)(?:/|$))', frontend),  # everything else is a screen of the React app
 ]

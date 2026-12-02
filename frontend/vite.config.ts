@@ -9,6 +9,6 @@ export default defineConfig({
   base: '/static/', // Django (WhiteNoise) serves the built files under STATIC_URL
   server: {
     // Django on :8000 answers the API. Host is passed through unchanged so Django's CSRF origin check passes.
-    proxy: { '/api': 'http://127.0.0.1:8000' },
+    proxy: { '/api': { target: 'http://127.0.0.1:8000', changeOrigin: false } }, // the string shorthand rewrites Host
   },
 })

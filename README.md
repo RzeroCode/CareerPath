@@ -64,6 +64,13 @@ ruff check .
 pytest
 cd frontend
 npm run lint
+npm test
+```
+After changing the API, regenerate the schema the screen's types come from (a test fails until you do):
+```
+python manage.py export_openapi_schema --api careers.api.api --output frontend/openapi.json --indent 2 --sorted
+cd frontend
+npm run api
 ```
 
 For work on the screen, keep Django running and start `npm run dev` in `frontend/`: http://localhost:5173 reloads on every change and passes `/api` to Django on port 8000.

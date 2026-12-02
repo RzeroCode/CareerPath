@@ -51,6 +51,7 @@ NINJA_NUM_PROXIES = int(os.environ.get('NINJA_NUM_PROXIES', '0'))
 
 INSTALLED_APPS = [
     'careers',
+    'ninja',  # export_openapi_schema, and /api/docs assets served locally instead of from a CDN
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
