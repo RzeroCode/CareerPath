@@ -238,6 +238,16 @@ def test_figures_load_as_written(loaded, tmp_path):
     assert OutcomeStat.objects.get(program_type__isnull=False).value == Decimal("84.2")
 
 
+@pytest.mark.parametrize("number", ["1e5000000", "1e99999999999999999999"])
+def test_huge_exponent_rejects_only_its_row(loaded, tmp_path, capsys, number):
+    row = {"program_type": "Medicine", "metric": "employment_rate", "value": 1, "year": 0}
+    path = tmp_path / "data.json"
+    path.write_text(json.dumps({"source": S, "outcomes": [row]}).replace('"year": 0', f'"year": {number}'), encoding="utf-8")
+    with pytest.raises(CommandError, match="rejected"):
+        call_command("load_dataset", str(path))
+    assert "outcomes[0]" in capsys.readouterr().err
+
+
 def test_huge_number_rejects_only_its_row(loaded, tmp_path, capsys):
     row = {"program_type": "Medicine", "metric": "employment_rate", "value": 1, "year": float("inf")}
     assert "outcomes[0]" in load(tmp_path, {"source": S, "outcomes": [row]}, capsys)
