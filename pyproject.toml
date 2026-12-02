@@ -7,3 +7,4 @@ select = ["E4", "E7", "E9", "F"]  # ruff defaults, pinned so a user-level config
 
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "Careerpath.settings"
+filterwarnings = ["ignore:No directory at:UserWarning"]  # WhiteNoise, before the first collectstatic

@@ -1,5 +1,5 @@
 # CareerPath
-CareerPath helps university students in Turkey see where a degree leads: graduate outcomes, companies hiring now and the skills employers ask for, each with its source. The backend (Django + PostgreSQL) and its API are in place; the new web screen is being built.
+CareerPath helps university students in Turkey see where a degree leads: graduate outcomes, companies hiring now and the skills employers ask for, each with its source. Django + PostgreSQL serve the API and the screen, a React app in `frontend/`.
 
 
 ## Data
@@ -18,7 +18,7 @@ Sources: [YÖK Atlas](https://yokatlas.yok.gov.tr), [TÜİK](https://www.tuik.go
 For local development; needs only Docker with Compose. The database is a separate one inside Docker, so it starts empty.
 
 1. Copy `.env.example` to `.env` and set `SECRET_KEY` (any long random string; avoid `$`) and `DB_PASSWORD` (pick one; avoid `$`).
-2. Start the app, then open the API docs at http://localhost:8000/api/docs. With `--watch`, code changes are copied into the running container:
+2. Start the app, then open http://localhost:8000 (API docs at http://localhost:8000/api/docs). With `--watch`, code changes are copied into the running container, and a change in `frontend/` rebuilds the image:
    ```
    docker compose up --build --watch
    ```
@@ -31,7 +31,7 @@ For local development; needs only Docker with Compose. The database is a separat
 `docker compose down` stops the app and keeps the data; `docker compose down -v` deletes it. `DB_PASSWORD` only takes effect when the database is first created.
 
 ## Installation without Docker
-Needs Python 3.12 and PostgreSQL (any recent version).
+Needs Python 3.12, Node.js 26 and PostgreSQL (any recent version).
 
 1. Create a virtual environment and install the pinned dependencies:
    ```
@@ -44,7 +44,14 @@ Needs Python 3.12 and PostgreSQL (any recent version).
    ```
    createdb -h localhost -U postgres careerpathdb
    ```
-4. Create Django's own tables and start the server:
+4. Build the screen:
+   ```
+   cd frontend
+   npm ci
+   npm run build
+   cd ..
+   ```
+5. Create Django's own tables and start the server, then open http://localhost:8000:
    ```
    python manage.py migrate
    python manage.py runserver
@@ -55,5 +62,9 @@ Needs Python 3.12 and PostgreSQL (any recent version).
 pip install -r requirements-dev.txt
 ruff check .
 pytest
+cd frontend
+npm run lint
 ```
-`pytest` needs the PostgreSQL server from step 3 running. CI (`.github/workflows/ci.yml`) runs these checks plus `manage.py check --deploy` and `makemigrations --check` against a Postgres service on every push. It also builds and starts the Docker setup, loads the API docs and runs `pytest` inside it.
+
+For work on the screen, keep Django running and start `npm run dev` in `frontend/`: http://localhost:5173 reloads on every change and passes `/api` to Django on port 8000.
+`pytest` needs the PostgreSQL server from step 3 running. CI (`.github/workflows/ci.yml`) runs these checks, builds the screen, and runs `manage.py check --deploy` and `makemigrations --check` against a Postgres service on every push. It also builds and starts the Docker setup, loads the API docs and the screen, and runs `pytest` inside it.

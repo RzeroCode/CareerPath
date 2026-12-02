@@ -39,6 +39,7 @@ services:
         - { action: sync, path: ./Careerpath, target: /app/Careerpath }
         - { action: sync, path: ./careers, target: /app/careers }
         - { action: sync, path: ./tests, target: /app/tests }
+        - { action: rebuild, path: ./frontend, ignore: [node_modules/, dist/] }  # or `npm run dev` for instant reloads
         - { action: rebuild, path: requirements.txt }
         - { action: rebuild, path: requirements-dev.txt }
         - { action: rebuild, path: pyproject.toml }
