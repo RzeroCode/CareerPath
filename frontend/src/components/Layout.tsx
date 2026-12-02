@@ -4,6 +4,12 @@ import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { LanguageSwitch } from './LanguageSwitch'
 import { Logo } from './Logo'
 
+// O*NET's required attribution, word for word in both languages: a translation might not count as the credit.
+const ONET_CREDIT =
+  'Includes information from the O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training ' +
+  'Administration (USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark of USDOL/ETA. CareerPath has ' +
+  'modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.'
+
 export function Layout() {
   const { t } = useTranslation()
   const { pathname } = useLocation()
@@ -12,7 +18,7 @@ export function Layout() {
 
   useEffect(() => {
     // After moving to another screen, start keyboard and screen-reader users at its content, not at the old spot.
-    if (shown.current !== pathname) main.current?.focus()
+    if (shown.current !== pathname) main.current?.focus({ preventScroll: true }) // ScrollRestoration owns the scroll
     shown.current = pathname
   }, [pathname])
 
@@ -44,7 +50,9 @@ export function Layout() {
               {t('nav.apiDocs')}
             </a>
           </p>
-          <p className="text-xs leading-relaxed">{t('footer.onet')}</p>
+          <p lang="en" className="text-xs leading-relaxed">
+            {ONET_CREDIT}
+          </p>
         </div>
       </footer>
       <ScrollRestoration />

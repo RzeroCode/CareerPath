@@ -18,13 +18,16 @@ function initialLanguage(): Language {
   return navigator.language.toLowerCase().startsWith('tr') ? 'tr' : 'en'
 }
 
-i18n.on('languageChanged', (lng) => {
-  document.documentElement.lang = lng
+export function rememberLanguage(lng: Language) {
   try {
     localStorage.setItem(KEY, lng)
   } catch {
     // not remembered, still switched
   }
+}
+
+i18n.on('languageChanged', (lng) => {
+  document.documentElement.lang = lng
 })
 
 void i18n.use(initReactI18next).init({

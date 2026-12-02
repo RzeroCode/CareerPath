@@ -14,7 +14,6 @@ export const tr: Messages<typeof en> = {
   },
   footer: {
     data: 'Veriler: YÖK Atlas, TÜİK, şirketlerin iş ilanı sayfaları ve O*NET.',
-    onet: 'ABD Çalışma Bakanlığı İstihdam ve Eğitim İdaresi’nin (USDOL/ETA) O*NET 31.0 veritabanından bilgiler içerir; CC BY 4.0 lisansıyla kullanılmış ve CareerPath tarafından değiştirilmiştir. USDOL/ETA bu değişiklikleri onaylamamış, desteklememiş veya test etmemiştir.',
   },
   notFound: {
     title: 'Sayfa bulunamadı',

@@ -10,7 +10,6 @@ export const en = {
   },
   footer: {
     data: 'Data: YÖK Atlas, TÜİK, company job boards and O*NET.',
-    onet: 'Includes information from the O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), used under the CC BY 4.0 license and modified by CareerPath. USDOL/ETA has not approved, endorsed, or tested these modifications.',
   },
   notFound: {
     title: 'Page not found',
