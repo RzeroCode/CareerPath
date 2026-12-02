@@ -2,10 +2,8 @@ import pytest
 
 
 @pytest.mark.django_db
-def test_home_page_renders(client):
-    response = client.get("/")
-    assert response.status_code == 200
-    assert b"2021 dataset" in response.content  # the old query screen must say its data is out of date
+def test_api_docs_render(client):
+    assert client.get("/api/docs").status_code == 200
 
 
 @pytest.mark.django_db

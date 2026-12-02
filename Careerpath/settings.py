@@ -50,7 +50,6 @@ NINJA_NUM_PROXIES = int(os.environ.get('NINJA_NUM_PROXIES', '0'))
 # Application definition
 
 INSTALLED_APPS = [
-    'careerapp',
     'careers',
     'django.contrib.admin',
     'django.contrib.auth',

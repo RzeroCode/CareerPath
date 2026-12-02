@@ -1,25 +1,5 @@
 # CareerPath
-This project aims to guide its users' career paths. The user will enter their career choice in a query system, the algorithm will calculate a suitable career path based
-on collected career data in its database. Each meaningful query has its unique score based algorithm in the backend side of the application. Frontend side will get this
-response from the backend and display it to the user in a meaningful table-like format.
-
-You can see the input screen with an example query below, this image also shows autocomplete algorithm, which autocompletes user inputs based on system data:
-![Image of Input Screen](https://raw.githubusercontent.com/RzeroCode/CareerPath/main/images/input_screen.png)
-
-
-There are 5 types of queries which user can enter, the user just has to leave other input fields blank (*Pink ones are user inputs, green ones are algorithm outputs*):
-
-
-![Image of Queries](https://raw.githubusercontent.com/RzeroCode/CareerPath/main/images/queries.png)
-
-Below you can see the output screen of an example query: *"I want to study computer science at Koc University, which career related skills will I gain from it and 
-which work profession in which company I will likely end up working for?"*:
-![Image of Output Screen](https://raw.githubusercontent.com/RzeroCode/CareerPath/main/images/output_screen.png)
-
-
-**As you can see in the image some skills have marks on them, indicating they are currently trending skills according to the algorithm.**
-
-*A 25 page lengthy scientific report will be provided if asked, it includes how the scoring algorithm works, how the data is collected and formatted. You can also learn about background of the project*
+CareerPath helps university students in Turkey see where a degree leads: graduate outcomes, companies hiring now and the skills employers ask for, each with its source. The backend (Django + PostgreSQL) and its API are in place; the new web screen is being built.
 
 
 ## Data
@@ -34,13 +14,11 @@ Sources: [YÖK Atlas](https://yokatlas.yok.gov.tr), [TÜİK](https://www.tuik.go
 
 **API:** with the server running, the interactive API docs are at <http://localhost:8000/api/docs>. `POST /api/v1/recommendations` takes any mix of `university`, `program_type`, `field`, `company` (ids) and `skills` (a list of ids). It returns graduate outcomes, companies hiring now, distinctive skills, programs asked for and universities, each with its sources, date and sample size. To find those ids, use `GET /api/v1/search?q=<2+ letters>&type=<university|program_type|field|company|skill>` (type optional). It matches English and Turkish names, ignoring case and Turkish letters ("bogazici" finds Boğaziçi), and tolerates a typo from 4 letters up. `GET /api/v1/universities/{id}`, `/program-types/{id}`, `/companies/{id}` and `/skills/{id}` describe one record (names, links to related records, and its source); the numbers come from `/recommendations` with the same id. Search needs the PostgreSQL `unaccent` and `pg_trgm` extensions; migrations create them, so the database user needs the CREATE privilege on the database. POST requests need a CSRF token from `GET /api/v1/csrf` in the `X-CSRFToken` header. The limit is 60 requests a minute per address. **Behind a reverse proxy, set `NINJA_NUM_PROXIES`** to the number of proxies. Otherwise every visitor shares the proxy's address and one limit.
 
-The query screen still runs on an older 2021 dataset (`companyInsert.sql`). It is out of date and will be removed once the new version replaces it.
-
 ## Run with Docker
 For local development; needs only Docker with Compose. The database is a separate one inside Docker, so it starts empty.
 
 1. Copy `.env.example` to `.env` and set `SECRET_KEY` (any long random string; avoid `$`) and `DB_PASSWORD` (pick one; avoid `$`).
-2. Start the app, then open http://localhost:8000. With `--watch`, code changes are copied into the running container:
+2. Start the app, then open the API docs at http://localhost:8000/api/docs. With `--watch`, code changes are copied into the running container:
    ```
    docker compose up --build --watch
    ```
@@ -48,11 +26,6 @@ For local development; needs only Docker with Compose. The database is a separat
    ```
    docker compose exec web python manage.py createsuperuser   # login for /admin/
    docker compose exec web pytest
-   ```
-   Optional: load the old 2021 data. Only the query screen uses it, and its searches fail without it:
-   ```
-   docker compose cp companyInsert.sql db:/tmp/companyInsert.sql
-   docker compose exec db psql -U postgres -d careerpathdb -v ON_ERROR_STOP=1 -c "create table companies(company jsonb);" -f /tmp/companyInsert.sql
    ```
 
 `docker compose down` stops the app and keeps the data; `docker compose down -v` deletes it. `DB_PASSWORD` only takes effect when the database is first created.
@@ -71,11 +44,6 @@ Needs Python 3.12 and PostgreSQL (any recent version).
    ```
    createdb -h localhost -U postgres careerpathdb
    ```
-   Optional: load the old 2021 data. Only the query screen uses it, and its searches fail without it. The client encoding is set to UTF-8 so Turkish characters load correctly on Windows:
-   ```
-   psql -h localhost -U postgres -d careerpathdb -c "create table companies(company jsonb);"
-   psql -h localhost -U postgres -d careerpathdb -c "\encoding UTF8" -f companyInsert.sql
-   ```
 4. Create Django's own tables and start the server:
    ```
    python manage.py migrate
@@ -88,4 +56,4 @@ pip install -r requirements-dev.txt
 ruff check .
 pytest
 ```
-`pytest` needs the PostgreSQL server from step 3 running. CI (`.github/workflows/ci.yml`) runs these checks plus `manage.py check --deploy` and `makemigrations --check` against a Postgres service on every push. It also builds and starts the Docker setup, loads the home page and runs `pytest` inside it.
+`pytest` needs the PostgreSQL server from step 3 running. CI (`.github/workflows/ci.yml`) runs these checks plus `manage.py check --deploy` and `makemigrations --check` against a Postgres service on every push. It also builds and starts the Docker setup, loads the API docs and runs `pytest` inside it.

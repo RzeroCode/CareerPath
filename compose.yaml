@@ -1,4 +1,4 @@
-# Local development only: DEBUG is on and the old query screen is not safe to expose.
+# Local development only: DEBUG is on.
 name: careerpath
 
 services:
@@ -37,7 +37,6 @@ services:
       watch:
         # Folder by folder: syncing "." also copies .env, data/ etc., despite .dockerignore.
         - { action: sync, path: ./Careerpath, target: /app/Careerpath }
-        - { action: sync, path: ./careerapp, target: /app/careerapp }
         - { action: sync, path: ./careers, target: /app/careers }
         - { action: sync, path: ./tests, target: /app/tests }
         - { action: rebuild, path: requirements.txt }
