@@ -18,7 +18,7 @@ const card = 'rounded-xl border bg-card p-4 shadow-sm sm:p-6'
 /** Only web addresses become links: the data is replaceable, so a stored `javascript:` URL must stay text. */
 const isWebUrl = (url: string | null | undefined) => !!url && /^https?:\/\//i.test(url)
 
-type Record = { name: string; name_tr?: string; source: Schemas['SourceOut'] }
+type Named = { name: string; name_tr?: string; source: Schemas['SourceOut'] }
 
 function useDetail<T>(kind: ProfileKind, fetch: (id: number) => Promise<T>) {
   const id = toId(useParams().id)
@@ -26,7 +26,7 @@ function useDetail<T>(kind: ProfileKind, fetch: (id: number) => Promise<T>) {
   return { id, query }
 }
 
-function Page<T extends Record>({ kind, id, query, paths, children }: {
+function Page<T extends Named>({ kind, id, query, paths, children }: {
   kind: ProfileKind
   id: number | undefined
   query: UseQueryResult<T>

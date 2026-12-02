@@ -66,6 +66,18 @@ cd frontend
 npm run lint
 npm test
 ```
+**End-to-end tests** (Playwright, with axe accessibility checks) run against the whole app on a database holding only the made-up example dataset. With PostgreSQL running and `.env` filled in, on a separate database so your data stays untouched:
+```
+createdb -h localhost -U postgres careerpath_e2e
+$env:DB_NAME = "careerpath_e2e"   # Windows PowerShell; macOS/Linux: export DB_NAME=careerpath_e2e
+python manage.py migrate
+python manage.py load_dataset tests/fixtures/dataset_example.json
+cd frontend && npm run build && cd ..
+python manage.py collectstatic --noinput
+python manage.py runserver 127.0.0.1:8001
+```
+Then, in a second terminal: `cd frontend`, `npx playwright install chromium` (once), `npx playwright test`. CI does the same in its `e2e` job.
+
 After changing the API, regenerate the schema the screen's types come from (a test fails until you do):
 ```
 python manage.py export_openapi_schema --api careers.api.api --output frontend/openapi.json --indent 2 --sorted
