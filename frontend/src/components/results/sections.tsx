@@ -130,9 +130,9 @@ export function Skills({ data }: { data: Schemas['Skills'] }) {
                   </span>
                 )}
               </div>
-              <Bar value={item.lift} max={max} />
+              <Bar value={item.lift - 1} max={max - 1} /> {/* from 1×: as often as in all postings */}
               <p className="text-sm text-muted-foreground">
-                {t('skills.lift', { value: format.number(item.lift, 1) })} · {t('skills.mentions', { count: item.mentions })}
+                {t('skills.lift', { value: format.ratio(item.lift) })} · {t('skills.mentions', { count: item.mentions })}
               </p>
             </li>
           ))}

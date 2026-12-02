@@ -12,7 +12,7 @@ export interface UrlProfile {
 
 export const MAX_SKILLS = 50 // the API's limit
 
-function toId(text: string | null | undefined): number | undefined {
+export function toId(text: string | null | undefined): number | undefined {
   if (!text || !/^\d{1,15}$/.test(text)) return undefined // 15 digits stay exact in a JS number
   const id = Number(text)
   return id > 0 ? id : undefined

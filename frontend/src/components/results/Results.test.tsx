@@ -121,3 +121,10 @@ it('offers a retry when the server fails', async () => {
   const alert = await screen.findByRole('alert')
   expect(within(alert).getByRole('button', { name: 'Try again' })).toBeTruthy()
 })
+
+it('keeps two decimals where one would hide a difference', async () => {
+  const base = answer().sections.skills!
+  recommending(answer({ skills: { ...base, items: [{ ...base.items[0], lift: 1.04 }] } }))
+  renderAt('/?program_type=2')
+  expect(await screen.findByText(/^1\.04× as often as in all postings/)).toBeTruthy()
+})
