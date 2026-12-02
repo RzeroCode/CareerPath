@@ -23,6 +23,7 @@ the other rows are still saved, and the command exits with an error.
 See tests/fixtures/dataset_example.json.
 """
 import json
+from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.core.management.base import BaseCommand, CommandError
@@ -83,7 +84,7 @@ class Command(BaseCommand):
     def handle(self, path, **options):
         try:
             with open(path, encoding="utf-8-sig") as f:  # -sig: Windows tools add a byte order mark
-                data = json.load(f)
+                data = json.load(f, parse_float=Decimal)  # as written: 84.2 as a float has more than 2 decimals
         except (OSError, ValueError) as e:
             raise CommandError(f"Can't read {path}: {e}")
         if not isinstance(data, dict) or not isinstance(data.get("source"), dict):

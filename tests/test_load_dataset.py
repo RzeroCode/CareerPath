@@ -1,5 +1,6 @@
 import datetime as dt
 import json
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -228,6 +229,13 @@ def test_fields_with_the_same_name_are_told_apart_by_code(db, tmp_path):
 def test_blank_turkish_names_do_not_merge_records(db, tmp_path):
     load(tmp_path, {"source": S, "skills": [{"name": "Welding", "name_tr": " "}, {"name": "Accounting", "name_tr": " "}]})
     assert Skill.objects.count() == 2
+
+
+def test_figures_load_as_written(loaded, tmp_path):
+    data = example()
+    data["outcomes"][0]["value"] = 84.2  # not exact as a binary float
+    load(tmp_path, data)
+    assert OutcomeStat.objects.get(program_type__isnull=False).value == Decimal("84.2")
 
 
 def test_huge_number_rejects_only_its_row(loaded, tmp_path, capsys):
