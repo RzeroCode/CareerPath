@@ -1,6 +1,15 @@
 # CareerPath
 CareerPath helps university students in Turkey see where a degree leads: graduate outcomes, companies hiring now and the skills employers ask for, each with its source. Django + PostgreSQL serve the API and the screen, a React app in `frontend/`.
 
+![Results for Computer Engineering with the skills Python and SQL: graduate outcomes (employment rate, months to first job, working in their own field) and companies hiring now, each with its source, date and sample size](docs/screenshots/results.png)
+
+| Search ignores Turkish letters: "ornek" finds "Örnek" | Skills that postings for a program ask for more often than others, with the ones you have marked |
+|---|---|
+| ![University search for "ornek" listing two universities with their English and Turkish names](docs/screenshots/search.png) | ![Skills employers ask for: Machine learning, Kubernetes and Java at 2.73 times as often as in all postings; Python and SQL marked "You have this"](docs/screenshots/skills.png) |
+| **Every university, program, company and skill has its own page** | **Turkish and English, on any screen size** |
+| ![University page with its city, type, programs and source](docs/screenshots/detail.png) | <img src="docs/screenshots/mobile-tr.png" width="260" alt="The Turkish screen on a phone: Mezunların durumu (graduate outcomes) showing %84,2 and 4,1 ay"> |
+
+*The screenshots use a made-up demo dataset: the universities, companies and numbers are fictional.*
 
 ## Data
 The repository contains the application code. Newly collected data and the tools that collect it are not published.
