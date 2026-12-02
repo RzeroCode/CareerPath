@@ -72,7 +72,7 @@ createdb -h localhost -U postgres careerpath_e2e
 $env:DB_NAME = "careerpath_e2e"   # Windows PowerShell; macOS/Linux: export DB_NAME=careerpath_e2e
 python manage.py migrate
 python manage.py load_dataset tests/fixtures/dataset_example.json
-cd frontend && npm run build && cd ..
+npm --prefix frontend run build
 python manage.py collectstatic --noinput
 python manage.py runserver 127.0.0.1:8001
 ```
