@@ -15,6 +15,31 @@ export const tr: Messages<typeof en> = {
   footer: {
     data: 'Veriler: YÖK Atlas, TÜİK, şirketlerin iş ilanı sayfaları ve O*NET.',
   },
+  form: {
+    title: 'Bildiklerinizi girin',
+    hint: 'Bunlardan istediğinizi, istediğiniz kadarını doldurun. Seçtikçe aşağıdaki sonuçlar güncellenir.',
+    label: { university: 'Üniversite', program_type: 'Bölüm', company: 'Şirket', skill: 'Becerileriniz' },
+    placeholder: {
+      university: 'Üniversite ara',
+      program_type: 'Bölüm ara',
+      company: 'Şirket ara',
+      skill: 'Beceri ara, ör. SQL',
+    },
+    chosen: 'Seçilenler: {{label}}',
+    remove: 'Kaldır: {{name}}',
+    clear: 'Hepsini temizle',
+    loading: 'Yükleniyor…',
+    unknown: 'Artık verilerde yok',
+    skillsFull: 'En fazla {{max}} beceri ekleyebilirsiniz.',
+  },
+  search: {
+    searching: 'Aranıyor…',
+    none: 'Eşleşme yok. Başka bir yazım deneyin.',
+    count_one: '{{count}} sonuç',
+    count_other: '{{count}} sonuç',
+    tooMany: 'Çok fazla arama yapıldı. Bir dakika bekleyip tekrar deneyin.',
+    failed: 'Arama şu anda kullanılamıyor. Daha sonra tekrar deneyin.',
+  },
   notFound: {
     title: 'Sayfa bulunamadı',
     body: 'Bu adreste bir şey yok.',
